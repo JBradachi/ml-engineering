@@ -15,7 +15,7 @@ app.add_middleware(
 )
 
 classificador = ClassificadorHierarquico()
-classificador.load('/home/ubuntu/ml-engineering/final-project/site/modelos-hierarquico-medium')
+classificador.load('/home/ubuntu/ml-engineering/final-project/site/modelos-hierarquico-small')
 
 
 def executar_inferencia(image: Image.Image) -> dict:
