@@ -53,7 +53,11 @@ class ClassificadorHierarquico:
         for i, (key, value) in enumerate(top5.items()):
             print(f" [{i+1}] | {key} | {value}")
 
-        return {'ordem': {'nome':ordem, 'confianca':round(confianca_ordem, 4)}, 'familia': {'nome':familia, 'confianca':round(confianca_familia, 4)}}
+        return {'ordem': 
+                    {'nome':ordem, 'confianca':round(confianca_ordem.item(), 4)}, 
+                'familia': 
+                    {'nome':familia, 'confianca':round(confianca_familia.item(), 4)}
+                    }
 
     def fit():
         pass
