@@ -16,7 +16,7 @@ app.add_middleware(
 )
 
 # Carrega o modelo treinado uma única vez ao iniciar o servidor
-model = YOLO("final-project/site/yolo-medium-familia/weights/best.pt")
+model = YOLO("~/ml-engineering/final-project/site/yolo-medium-familia/weights/best.pt")
 
 
 def executar_inferencia(image: Image.Image) -> dict:
