@@ -3,7 +3,7 @@ from fastapi import FastAPI, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 from ultralytics import YOLO
-from ..classificador_hierarquico import ClassificadorHierarquico
+from classificador_hierarquico import ClassificadorHierarquico
 
 app = FastAPI(title="HYOLO Classification API")
 
