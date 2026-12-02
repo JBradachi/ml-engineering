@@ -23,16 +23,19 @@ class ClassificadorHierarquico:
 
     def _resultado(self, classificador, path):
         results = classificador.predict(path, imgsz=224)
-        ordem = results[0].names[results[0].probs.top1]
-        confianca = results[0].probs.top1conf
+        probs = results[0].probs
+        
+        ordem = results[0].names[probs.top1]
+        confianca = probs.top1conf
         velocidade = results[0].speed
 
-        confianca_top5 = results[0].probs.top5conf
-        nomes = list(map(lambda x: results[0].names[x], results[0].probs.top5))
-        top5 = {}
-        for i in range(0,5):
-            top5[nomes[i]] = confianca_top5[i]
+        confianca_top5 = probs.top5conf
+        nomes = [results[0].names[x] for x in probs.top5]
+        
+        top5 = {nome: conf for nome, conf in zip(nomes, confianca_top5)}
+        
         return ordem, confianca, velocidade, top5
+
 
     
     def predict(self, path):
