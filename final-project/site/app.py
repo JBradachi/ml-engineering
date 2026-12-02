@@ -14,7 +14,7 @@ app.add_middleware(
 )
 
 # Substitua pelo caminho do seu peso treinado (ex: "best.pt" ou "yolo26n-cls.pt")
-model = YOLO("best.pt")
+model = YOLO("/home/ubuntu/ml-engineering/final-project/site/yolo-medium-familia/weights/best.pt")
 
 
 def executar_inferencia(image: Image.Image) -> dict:
