@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYOLO</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --border-hover: #9ca3af;
+      --accent: #111827;
+      --accent-hover: #27272a;
+      --error: #dc2626;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-indent: 0.22em;
+      color: var(--text);
+    }
+
+    header p {
+      margin-top: 0.5rem;
+      font-size: 0.925rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03), 0 8px 24px rgba(0, 0, 0, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 2.75rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background-color: #f9fafb;
+    }
+
+    .dropzone input[type="file"] {
+      display: none;
+    }
+
+    .dropzone-icon {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 0.75rem;
+      color: var(--muted);
+    }
+
+    .dropzone-title {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .dropzone-hint {
+      margin-top: 0.35rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .preview-container {
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .preview-container.visible {
+      display: flex;
+    }
+
+    .image-frame {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .image-frame img {
+      width: 100%;
+      max-height: 440px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .file-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.825rem;
+      color: var(--muted);
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 0.825rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.85rem 1.25rem;
+      border: none;
+      border-radius: 10px;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 0.925rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn-primary.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error-msg {
+      display: none;
+      font-size: 0.85rem;
+      color: var(--error);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    .results {
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .results.visible {
+      display: flex;
+    }
+
+    .results-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .detections-list {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .detection-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+      font-size: 0.825rem;
+      color: var(--text);
+    }
+
+    .detection-pill span {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>HYOLO</h1>
+      <p>Envie uma imagem para executar a inferência do modelo</p>
+    </header>
+
+    <section class="card">
+      <!-- Área de Upload -->
+      <label class="dropzone" id="dropzone" for="imageInput">
+        <input type="file" id="imageInput" accept="image/png, image/jpeg, image/webp" />
+        <svg class="dropzone-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+        </svg>
+        <div class="dropzone-title">Clique para selecionar ou arraste uma imagem</div>
+        <div class="dropzone-hint">PNG, JPG ou WEBP</div>
+      </label>
+
+      <!-- Pré-visualização -->
+      <div class="preview-container" id="previewContainer">
+        <div class="image-frame">
+          <img id="previewImage" alt="Pré-visualização da imagem" />
+        </div>
+        <div class="file-meta">
+          <span id="fileName"></span>
+          <button type="button" class="btn-link" id="resetBtn">Trocar imagem</button>
+        </div>
+      </div>
+
+      <!-- Mensagem de erro -->
+      <div class="error-msg" id="errorMsg"></div>
+
+      <!-- Botão de envio -->
+      <button type="button" class="btn-primary" id="submitBtn" disabled>
+        <span class="spinner"></span>
+        <span id="btnText">Executar Inferência</span>
+      </button>
+
+      <!-- Resultado da Inferência -->
+      <div class="results" id="resultsSection">
+        <div class="results-title">Resultado da Inferência</div>
+        <div class="image-frame">
+          <img id="resultImage" alt="Imagem processada pelo HYOLO" />
+        </div>
+        <ul class="detections-list" id="detectionsList"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Em produção com Proxy Reverso no Apache, altere para "/predict"
+    const API_URL = "http://localhost:8000/predict";
+
+    const dropzone = document.getElementById("dropzone");
+    const imageInput = document.getElementById("imageInput");
+    const previewContainer = document.getElementById("previewContainer");
+    const previewImage = document.getElementById("previewImage");
+    const fileName = document.getElementById("fileName");
+    const resetBtn = document.getElementById("resetBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const btnText = document.getElementById("btnText");
+    const errorMsg = document.getElementById("errorMsg");
+    const resultsSection = document.getElementById("resultsSection");
+    const resultImage = document.getElementById("resultImage");
+    const detectionsList = document.getElementById("detectionsList");
+
+    let selectedFile = null;
+
+    function showError(message) {
+      errorMsg.textContent = message;
+      errorMsg.classList.add("visible");
+    }
+
+    function clearError() {
+      errorMsg.textContent = "";
+      errorMsg.classList.remove("visible");
+    }
+
+    function handleFile(file) {
+      clearError();
+      if (!file || !file.type.startsWith("image/")) {
+        showError("Selecione um arquivo de imagem válido (PNG, JPG ou WEBP).");
+        return;
+      }
+
+      selectedFile = file;
+      fileName.textContent = file.name;
+      previewImage.src = URL.createObjectURL(file);
+
+      dropzone.style.display = "none";
+      previewContainer.classList.add("visible");
+      resultsSection.classList.remove("visible");
+      submitBtn.disabled = false;
+    }
+
+    function resetSelection() {
+      selectedFile = null;
+      imageInput.value = "";
+      previewImage.src = "";
+      dropzone.style.display = "block";
+      previewContainer.classList.remove("visible");
+      resultsSection.classList.remove("visible");
+      submitBtn.disabled = true;
+      clearError();
+    }
+
+    imageInput.addEventListener("change", (e) => {
+      if (e.target.files.length > 0) handleFile(e.target.files[0]);
+    });
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("dragover");
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+    });
+
+    resetBtn.addEventListener("click", resetSelection);
+
+    submitBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+
+      clearError();
+      submitBtn.disabled = true;
+      submitBtn.classList.add("loading");
+      btnText.textContent = "Processando...";
+
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error(`Erro no servidor (HTTP ${response.status}).`);
+        }
+
+        const data = await response.json();
+
+        // Exibe a imagem anotada retornada em base64 pelo Python
+        resultImage.src = `data:image/jpeg;base64,${data.image}`;
+
+        // Renderiza a lista de objetos detectados
+        detectionsList.innerHTML = "";
+        if (data.detections && data.detections.length > 0) {
+          data.detections.forEach((det) => {
+            const li = document.createElement("li");
+            li.className = "detection-pill";
+            const conf = (det.confidence * 100).toFixed(1);
+            li.innerHTML = `<strong>${det.class_name}</strong> <span>${conf}%</span>`;
+            detectionsList.appendChild(li);
+          });
+        } else {
+          detectionsList.innerHTML = `<li class="detection-pill"><span>Nenhum objeto detectado</span></li>`;
+        }
+
+        resultsSection.classList.add("visible");
+      } catch (err) {
+        showError(`Não foi possível concluir a inferência: ${err.message}`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("loading");
+        btnText.textContent = "Executar Inferência";
+      }
+    });
+  </script>
+</body>
+</html>
