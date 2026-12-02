@@ -22,7 +22,7 @@ class ClassificadorHierarquico:
             self.classificador_familia[ordem] = YOLO(fam_path)
 
     def _resultado(self, classificador, path):
-        results = classificador.predict(path, imgsz=224, device=0)
+        results = classificador.predict(path, imgsz=224)
         ordem = results[0].names[results[0].probs.top1]
         confianca = results[0].probs.top1conf
         velocidade = results[0].speed
