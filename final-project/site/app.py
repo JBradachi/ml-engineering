@@ -3,6 +3,7 @@ from fastapi import FastAPI, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 from ultralytics import YOLO
+from classificador_hierarquico import ClassificadorHierarquico
 
 app = FastAPI(title="HYOLO Classification API")
 
@@ -13,23 +14,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Substitua pelo caminho do seu peso treinado (ex: "best.pt" ou "yolo26n-cls.pt")
-model = YOLO("/home/ubuntu/ml-engineering/final-project/site/yolo-medium-familia/weights/best.pt")
+classificador = ClassificadorHierarquico()
+classificador.load('/home/ubuntu/ml-engineering/final-project/site/modelos-hierarquico-medium')
 
 
 def executar_inferencia(image: Image.Image) -> dict:
     """Executa a inferência de classificação no modelo YOLO26-cls."""
-    results = model(image)
-    result = results[0]
+    results = classificador.predict(image)
 
-    top1_idx = int(result.probs.top1)
-    class_name = result.names[top1_idx]
-    confidence = float(result.probs.top1conf)
-
-    return {
-        "class_name": class_name,
-        "confidence": round(confidence, 4),
-    }
+    return results
 
 
 @app.post("/predict")

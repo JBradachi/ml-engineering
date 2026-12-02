@@ -37,21 +37,23 @@ class ClassificadorHierarquico:
     
     def predict(self, path):
         # retornar top1, top5, speed de cada um
-        ordem, confianca, velocidade, top5 = self._resultado(self.classificador_ordem, path)
-        print(f"Ordem inferida: {ordem}, confiança: {confianca}")
+        ordem, confianca_ordem, velocidade, top5 = self._resultado(self.classificador_ordem, path)
+        print(f"Ordem inferida: {ordem}, confiança: {confianca_ordem}")
         print(velocidade)
 
         print("Top 5 Ordem: ")
         for i, (key, value) in enumerate(top5.items()):
             print(f" [{i+1}] | {key} | {value}")
 
-        familia, confianca, velocidade, top5 = self._resultado(self.classificador_familia[ordem], path)
-        print(f"Familia inferida: {familia}, confiança: {confianca}")
+        familia, confianca_familia, velocidade, top5 = self._resultado(self.classificador_familia[ordem], path)
+        print(f"Familia inferida: {familia}, confiança: {confianca_familia}")
         print(velocidade)
 
         print("Top 5 Familia: ")
         for i, (key, value) in enumerate(top5.items()):
             print(f" [{i+1}] | {key} | {value}")
+
+        return {'ordem': {'nome':ordem, 'confianca':round(confianca_ordem, 4)}, 'familia': {'nome':familia, 'confianca':round(confianca_familia, 4)}}
 
     def fit():
         pass
